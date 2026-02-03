@@ -1,0 +1,248 @@
+/* 포털 공통 스타일 */
+:root {
+    --portal-primary: #2563eb;
+    --portal-primary-hover: #1d4ed8;
+    --portal-bg: #f8fafc;
+    --portal-card: #fff;
+    --portal-border: #e2e8f0;
+    --portal-text: #1e293b;
+    --portal-text-muted: #64748b;
+}
+
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    font-family: 'Segoe UI', 'Malgun Gothic', sans-serif;
+    font-size: 16px;
+    line-height: 1.5;
+    color: var(--portal-text);
+    background: var(--portal-bg);
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+}
+
+/* 헤더 */
+.portal-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0.75rem 1.5rem;
+    background: var(--portal-card);
+    border-bottom: 1px solid var(--portal-border);
+    box-shadow: 0 1px 3px rgba(0,0,0,0.06);
+}
+
+.portal-brand a {
+    font-size: 1.25rem;
+    font-weight: 700;
+    color: var(--portal-primary);
+    text-decoration: none;
+}
+
+.portal-brand a:hover {
+    color: var(--portal-primary-hover);
+}
+
+.portal-nav ul {
+    display: flex;
+    gap: 0.5rem;
+    list-style: none;
+    margin: 0;
+    padding: 0;
+}
+
+.portal-nav a {
+    display: block;
+    padding: 0.5rem 1rem;
+    color: var(--portal-text);
+    text-decoration: none;
+    border-radius: 6px;
+}
+
+.portal-nav a:hover {
+    background: var(--portal-bg);
+    color: var(--portal-primary);
+}
+
+.portal-nav a.active {
+    background: var(--portal-primary);
+    color: #fff;
+}
+
+.portal-search-form {
+    flex: 1;
+    max-width: 320px;
+    margin: 0 1rem;
+}
+.portal-search {
+    display: flex;
+    gap: 0.5rem;
+}
+.portal-search-input {
+    flex: 1;
+    padding: 0.4rem 0.75rem;
+    border: 1px solid var(--portal-border);
+    border-radius: 6px;
+    font-size: 0.9rem;
+}
+.btn-sm {
+    padding: 0.35rem 0.75rem;
+    font-size: 0.875rem;
+}
+.portal-search-inline {
+    display: flex;
+    gap: 0.5rem;
+    margin-bottom: 1.5rem;
+}
+.portal-search-inline .portal-search-input {
+    min-width: 280px;
+}
+.portal-toolbar {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    margin-bottom: 1rem;
+}
+.portal-meta {
+    font-size: 0.875rem;
+    color: var(--portal-text-muted);
+}
+.portal-muted {
+    color: var(--portal-text-muted);
+}
+.portal-table-wrap {
+    overflow-x: auto;
+}
+.portal-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.875rem;
+}
+.portal-table th,
+.portal-table td {
+    padding: 0.5rem 0.75rem;
+    text-align: left;
+    border-bottom: 1px solid var(--portal-border);
+}
+.portal-table th {
+    background: var(--portal-bg);
+    font-weight: 600;
+    color: var(--portal-text);
+}
+.portal-table .amount {
+    text-align: right;
+}
+.portal-table .status {
+    display: inline-block;
+    padding: 0.2rem 0.5rem;
+    border-radius: 4px;
+    font-size: 0.8rem;
+}
+.portal-table .status-success { background: #dcfce7; color: #166534; }
+.portal-table .status-pending { background: #fef9c3; color: #854d0e; }
+.portal-table .status-failed { background: #fee2e2; color: #991b1b; }
+.portal-dashboard .portal-section { max-width: none; }
+.portal-search-page h2 { font-size: 1.1rem; margin-top: 1.5rem; margin-bottom: 0.5rem; }
+
+/* 본문 */
+.portal-main {
+    flex: 1;
+    padding: 2rem 1.5rem;
+    max-width: 960px;
+    margin: 0 auto;
+    width: 100%;
+}
+
+.portal-welcome,
+.portal-section {
+    background: var(--portal-card);
+    padding: 2rem;
+    border-radius: 8px;
+    border: 1px solid var(--portal-border);
+}
+
+.portal-welcome h1,
+.portal-section h1 {
+    margin-top: 0;
+    font-size: 1.5rem;
+    color: var(--portal-text);
+}
+
+.portal-welcome .lead,
+.portal-section p {
+    color: var(--portal-text-muted);
+    margin-bottom: 1.5rem;
+}
+
+.portal-quick {
+    display: flex;
+    gap: 0.75rem;
+    flex-wrap: wrap;
+}
+
+.btn {
+    display: inline-block;
+    padding: 0.5rem 1rem;
+    border-radius: 6px;
+    font-weight: 500;
+    text-decoration: none;
+    cursor: pointer;
+    border: 1px solid transparent;
+}
+
+.btn {
+    background: var(--portal-primary);
+    color: #fff;
+}
+
+.btn:hover {
+    background: var(--portal-primary-hover);
+}
+
+.btn-outline {
+    background: transparent;
+    color: var(--portal-primary);
+    border-color: var(--portal-primary);
+}
+
+.btn-outline:hover {
+    background: var(--portal-primary);
+    color: #fff;
+}
+
+/* 푸터 */
+.portal-footer {
+    padding: 1rem 1.5rem;
+    text-align: center;
+    font-size: 0.875rem;
+    color: var(--portal-text-muted);
+    border-top: 1px solid var(--portal-border);
+    background: var(--portal-card);
+}
+
+/* 검색 결과 블록 / 페이지네이션 */
+.portal-search-block {
+    margin-bottom: 2rem;
+}
+.portal-search-block h2 {
+    margin-top: 0;
+    margin-bottom: 0.5rem;
+}
+.portal-pager {
+    margin-top: 0.75rem;
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+}
+.portal-pager-info {
+    font-size: 0.875rem;
+    color: var(--portal-text-muted);
+}
+.portal-pager button:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+}

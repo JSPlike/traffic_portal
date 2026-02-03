@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="ko"
+      th:replace="~{portal/layout-full :: layout(${portalName}, ${menus}, ${pageTitle}, ~{::content})}">
+<th:block th:fragment="content">
+    <section class="portal-section portal-search-page">
+        <h1>전체 검색</h1>
+        <form th:action="@{/portal/search}" method="get" class="portal-search-inline">
+            <input type="search" name="q" th:value="${query}" placeholder="검색어 입력 (샘플·트랜잭션)"
+                   class="portal-search-input" id="searchInput"/>
+            <button type="submit" class="btn">검색</button>
+        </form>
+        <div id="searchResults">
+            <p class="portal-muted" th:if="${query != null && !#strings.isEmpty(query)}">검색 중...</p>
+            <p class="portal-muted" th:if="${query == null || #strings.isEmpty(query)}">검색어를 입력하고 검색 버튼을 누르세요.</p>
+        </div>
+    </section>
+    <script th:inline="javascript">
+        (function() {
+            const query = /*[[${query}]]*/ '';
+            if (!query) return;
+
+            const SEARCH_URL = /*[[@{/api/search}]]*/ '/api/search';
+            const resultsEl = document.getElementById('searchResults');
+            const PAGE_SIZE = 10;
+            let state = { samplePage: 0, txPage: 0 };
+
+            function buildParams() {
+                const p = new URLSearchParams();
+                p.set('q', query);
+                p.set('samplePage', String(state.samplePage));
+                p.set('sampleSize', String(PAGE_SIZE));
+                p.set('txPage', String(state.txPage));
+                p.set('txSize', String(PAGE_SIZE));
+                return p.toString();
+            }
+
+            function renderPageInfo(info) {
+                if (!info) return '';
+                if (info.totalElements === 0) return '전체 0건';
+                const from = info.number * info.size + 1;
+                const to = Math.min((info.number + 1) * info.size, info.totalElements);
+                return from + '–' + to + ' / 전체 ' + info.totalElements + '건';
+            }
+
+            function renderPager(info, prefix) {
+                if (!info || info.totalPages <= 1) return '';
+                let html = '<div class="portal-pager">';
+                if (!info.first) {
+                    html += '<button type="button" class="btn btn-sm portal-pager-prev" data-page="' + prefix + '" data-value="' + (info.number - 1) + '">이전</button> ';
+                }
+                html += '<span class="portal-pager-info">' + (info.number + 1) + ' / ' + info.totalPages + ' 페이지</span>';
+                if (!info.last) {
+                    html += ' <button type="button" class="btn btn-sm portal-pager-next" data-page="' + prefix + '" data-value="' + (info.number + 1) + '">다음</button>';
+                }
+                html += '</div>';
+                return html;
+            }
+
+            function render(data) {
+                const samples = (data.samples && data.samples.content) ? data.samples : { content: [], totalElements: 0, totalPages: 0, number: 0, size: PAGE_SIZE, first: true, last: true };
+                const transactions = (data.transactions && data.transactions.content) ? data.transactions : { content: [], totalElements: 0, totalPages: 0, number: 0, size: PAGE_SIZE, first: true, last: true };
+
+                let html = '';
+                if (samples.content.length > 0 || samples.totalElements > 0) {
+                    html += '<div class="portal-search-block"><h2>샘플</h2>';
+                    html += '<p class="portal-muted">' + renderPageInfo(samples) + '</p>';
+                    if (samples.content.length > 0) {
+                        html += '<table class="portal-table"><thead><tr><th>ID</th><th>이름</th><th>설명</th></tr></thead><tbody>';
+                        samples.content.forEach(function(s) {
+                            html += '<tr><td>' + s.id + '</td><td>' + (s.name || '') + '</td><td>' + (s.description || '') + '</td></tr>';
+                        });
+                        html += '</tbody></table>';
+                    }
+                    html += renderPager(samples, 'sample');
+                    html += '</div>';
+                }
+                if (transactions.content.length > 0 || transactions.totalElements > 0) {
+                    html += '<div class="portal-search-block"><h2>트랜잭션</h2>';
+                    html += '<p class="portal-muted">' + renderPageInfo(transactions) + '</p>';
+                    if (transactions.content.length > 0) {
+                        html += '<table class="portal-table"><thead><tr><th>거래번호</th><th>유형</th><th>금액</th><th>상태</th><th>시각</th></tr></thead><tbody>';
+                        transactions.content.forEach(function(t) {
+                            html += '<tr><td>' + (t.txId || '') + '</td><td>' + (t.type || '') + '</td><td>' + (t.amount != null ? t.amount : '') + '</td><td>' + (t.status || '') + '</td><td>' + (t.createdAt || '') + '</td></tr>';
+                        });
+                        html += '</tbody></table>';
+                    }
+                    html += renderPager(transactions, 'tx');
+                    html += '</div>';
+                }
+                if (!html) html = '<p class="portal-muted">검색 결과가 없습니다.</p>';
+                resultsEl.innerHTML = html;
+
+                resultsEl.querySelectorAll('.portal-pager-prev, .portal-pager-next').forEach(function(btn) {
+                    btn.addEventListener('click', function() {
+                        var key = this.getAttribute('data-page') === 'sample' ? 'samplePage' : 'txPage';
+                        state[key] = parseInt(this.getAttribute('data-value'), 10);
+                        doSearch(false);
+                    });
+                });
+            }
+
+            function doSearch() {
+                resultsEl.innerHTML = '<p class="portal-muted">검색 중...</p>';
+                fetch(SEARCH_URL + '?' + buildParams())
+                    .then(function(r) { return r.json(); })
+                    .then(render)
+                    .catch(function() { resultsEl.innerHTML = '<p class="portal-muted">검색 중 오류가 발생했습니다.</p>'; });
+            }
+
+            doSearch(true);
+        })();
+    </script>
+</th:block>
+</html>

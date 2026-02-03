@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="ko"
+      th:replace="~{portal/layout-full :: layout(${portalName}, ${menus}, ${pageTitle}, ~{::content})}">
+<th:block th:fragment="content">
+    <section class="portal-section portal-dashboard">
+        <h1>실시간 트랜잭션</h1>
+        <p class="lead">최근 트랜잭션 목록 (3초마다 자동 갱신)</p>
+        <div class="portal-toolbar">
+            <button type="button" class="btn btn-sm" id="btnRefresh">지금 새로고침</button>
+            <button type="button" class="btn btn-outline btn-sm" id="btnGenerate">테스트 데이터 100건 생성</button>
+            <span class="portal-meta" id="meta">로딩 중...</span>
+        </div>
+        <div class="portal-table-wrap">
+            <table class="portal-table" id="txTable">
+                <thead>
+                <tr>
+                    <th>거래번호</th>
+                    <th>유형</th>
+                    <th>금액</th>
+                    <th>통화</th>
+                    <th>상태</th>
+                    <th>고객참조</th>
+                    <th>발생시각</th>
+                </tr>
+                </thead>
+                <tbody id="txBody">
+                <tr><td colspan="7">로딩 중...</td></tr>
+                </tbody>
+            </table>
+        </div>
+    </section>
+    <script th:inline="javascript">
+        (function() {
+            const TX_RECENT_URL = /*[[@{/api/transactions/recent}]]*/ '/api/transactions/recent';
+            const TX_GENERATE_URL = /*[[@{/api/transactions/generate}]]*/ '/api/transactions/generate';
+            const REFRESH_INTERVAL_MS = 3000;
+
+            function formatTime(iso) {
+                if (!iso) return '-';
+                const d = new Date(iso);
+                return d.toLocaleString('ko-KR');
+            }
+
+            function renderRows(rows) {
+                const tbody = document.getElementById('txBody');
+                const meta = document.getElementById('meta');
+                if (!rows || rows.length === 0) {
+                    tbody.innerHTML = '<tr><td colspan="7">데이터가 없습니다. 위 "테스트 데이터 100건 생성"을 눌러 보세요.</td></tr>';
+                    meta.textContent = '0건';
+                    return;
+                }
+                tbody.innerHTML = rows.map(function(t) {
+                    return '<tr>' +
+                        '<td>' + (t.txId || '-') + '</td>' +
+                        '<td>' + (t.type || '-') + '</td>' +
+                        '<td class="amount">' + (t.amount != null ? Number(t.amount).toLocaleString() : '-') + '</td>' +
+                        '<td>' + (t.currency || 'KRW') + '</td>' +
+                        '<td><span class="status status-' + (t.status || '').toLowerCase() + '">' + (t.status || '-') + '</span></td>' +
+                        '<td>' + (t.customerRef || '-') + '</td>' +
+                        '<td>' + formatTime(t.createdAt) + '</td>' +
+                        '</tr>';
+                }).join('');
+                meta.textContent = rows.length + '건 (3초마다 자동 갱신)';
+            }
+
+            function fetchRecent() {
+                fetch(TX_RECENT_URL + '?size=200')
+                    .then(function(r) { return r.json(); })
+                    .then(renderRows)
+                    .catch(function() {
+                        document.getElementById('txBody').innerHTML = '<tr><td colspan="7">조회 실패</td></tr>';
+                        document.getElementById('meta').textContent = '오류';
+                    });
+            }
+
+            document.getElementById('btnRefresh').addEventListener('click', fetchRecent);
+            document.getElementById('btnGenerate').addEventListener('click', function() {
+                fetch(TX_GENERATE_URL + '?count=100', { method: 'POST' })
+                    .then(function(r) { return r.json(); })
+                    .then(function(d) { fetchRecent(); });
+            });
+
+            fetchRecent();
+            setInterval(fetchRecent, REFRESH_INTERVAL_MS);
+        })();
+    </script>
+</th:block>
+</html>

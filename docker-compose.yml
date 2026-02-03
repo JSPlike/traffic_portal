@@ -1,0 +1,21 @@
+# 볼륨 없음 → 컨테이너 재시작 시마다 postgres/postgres로 새로 초기화 (28P01 방지)
+services:
+  postgres:
+    image: postgres:16-alpine
+    container_name: portal-postgres
+    restart: unless-stopped
+    command: ["postgres", "-c", "lc_messages=C"]
+    environment:
+      POSTGRES_DB: portal
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+      POSTGRES_INITDB_ARGS: "--encoding=UTF8 --locale=C"
+      LANG: C
+      LC_ALL: C
+    ports:
+      - "5434:5432"
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres -d portal"]
+      interval: 5s
+      timeout: 5s
+      retries: 5

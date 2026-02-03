@@ -1,0 +1,6 @@
+rootProject.name = 'portal'
+
+include 'portal-common'
+include 'portal-core'
+include 'portal-infra'
+include 'portal-api'

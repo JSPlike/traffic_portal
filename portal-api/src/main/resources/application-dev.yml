@@ -1,0 +1,28 @@
+# dev = Docker PostgreSQL(5434) 사용. URL에 계정 포함해 환경변수 덮어쓰기 방지.
+spring:
+  datasource:
+    url: jdbc:postgresql://localhost:5434/portal?user=postgres&password=postgres&options=-c%20client_encoding%3DUTF8
+    driver-class-name: org.postgresql.Driver
+    username: postgres
+    password: postgres
+    hikari:
+      maximum-pool-size: 20
+      minimum-idle: 5
+      connection-timeout: 5000
+      idle-timeout: 600000
+      max-lifetime: 1800000
+
+  jpa:
+    database-platform: org.hibernate.dialect.PostgreSQLDialect
+    hibernate:
+      ddl-auto: update
+
+  h2:
+    console:
+      enabled: false
+
+logging:
+  level:
+    org.springframework.jdbc: DEBUG
+    org.hibernate: DEBUG
+    com.zaxxer.hikari: DEBUG    
